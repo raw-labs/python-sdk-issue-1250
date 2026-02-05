@@ -5,6 +5,7 @@ import time
 from pydantic import AnyHttpUrl
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, RedirectResponse
+import uvicorn
 
 from mcp.server.fastmcp import FastMCP
 from mcp.server.auth.provider import (
@@ -199,7 +200,6 @@ oauth_provider = FakeOAuthProvider()
 
 mcp = FastMCP(
     "dice",
-    port=PORT,
     auth_server_provider=oauth_provider,
     auth=AuthSettings(
         issuer_url=AnyHttpUrl(f"http://localhost:{PORT}"),
@@ -212,7 +212,6 @@ mcp = FastMCP(
         resource_server_url=None,
     ),
 )
-
 
 @mcp.custom_route("/approve", methods=["GET"])
 async def auto_approve(request: Request):
@@ -280,4 +279,5 @@ def roll_dice(sides: int = 6) -> int:
 
 
 if __name__ == "__main__":
-    mcp.run(transport="streamable-http")
+    app = mcp.streamable_http_app()
+    uvicorn.run(app, port=PORT)
